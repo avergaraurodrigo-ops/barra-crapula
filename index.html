@@ -266,6 +266,13 @@ nav button[aria-current="page"]{color:var(--amber)}
 .mlin{width:92px;border:1px solid var(--line);border-radius:8px;padding:9px 8px;background:var(--soft);font-size:16px;color:var(--ink);font-family:var(--f-mono)}
 .asig{flex:1 1 60%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:9px 8px;background:var(--soft);font-size:14px;color:var(--ink)}
 .primary.armed{background:var(--bad)}
+.rrow{padding:10px 12px;border-top:1px solid var(--line);display:grid;gap:4px}
+.rrow:first-child{border-top:0}
+.rr-h{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.rr-h b{font-weight:600}
+.rr-n{display:flex;gap:14px;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:15px;font-weight:500}
+.rr-n .neg{color:var(--bad);font-weight:700}
+.rrow small{color:var(--muted);font-size:12.5px}
 .xl td:first-child{white-space:normal;min-width:120px}
 </style>
 </head>
@@ -305,7 +312,7 @@ let D = null;                          // datos que manda el servidor
 try { D = JSON.parse(lsGet("bc-cache") || "null"); } catch {}
 let tab = null, modo = "barra", filtro = "Todas", q = "", vistaIng = "ing";
 
-const fmt = n => "$" + Number(n||0).toLocaleString("es-CL");
+const fmt = n => (Number(n)<0?"−":"") + "$" + Math.abs(Number(n||0)).toLocaleString("es-CL");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
 const inkOn = hex => { const n=parseInt(String(hex).slice(1),16)||0, r=n>>16, g=n>>8&255, b=n&255; return (r*299+g*587+b*114)/1000 > 150 ? "#1f1712" : "#ffffff"; };
 const hoy = (d=>d[0].toUpperCase()+d.slice(1))(new Date().toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"}));
@@ -830,13 +837,16 @@ function vControl(){
       <div class="kpi ${R.rojos?"bad":""}"><span>En rojo</span><b class="num">${R.rojos}</b><small>sobre ${C.cfg.grave}% · ${R.amarillos} en amarillo</small></div>
       <div class="kpi"><span>Contados</span><b class="num">${R.contados}/${R.filas.length}</b><small>insumos</small></div>
     </div>
-    <div class="xl-wrap"><table class="xl"><thead><tr><th>Insumo</th><th>Vendido</th><th>Teórico</th><th>Físico</th><th>Dif. ml</th><th>Dif. $</th><th>%</th><th></th></tr></thead>
-      <tbody>${lista.map(f=>`<tr><td><b>${esc(f.i.n)}</b></td><td class="c num">${n1(f.cons,2)}</td><td class="c num">${n1(f.teor,2)}</td><td class="c num">${n1(f.fis,2)}</td>
-        <td class="c num">${n1(f.difMl,0)}</td><td class="c num">${f.difP===null?"—":fmt(Math.round(f.difP))}</td><td class="c num">${f.pct===null?"—":n1(f.pct)+"%"}</td><td>${pillEst(f.est)}</td></tr>`).join("") || `<tr><td colspan="8">Todo cuadra dentro del margen.</td></tr>`}</tbody></table></div>
+    <div class="list">${lista.map(f=>`<div class="rrow">
+        <div class="rr-h"><b>${esc(f.i.n)}</b>${pillEst(f.est)}</div>
+        <div class="rr-n"><span class="${f.dif<0?"neg":""}">${f.difP===null?"":fmt(Math.round(f.difP))}</span><span>${n1(f.difMl,0)} ml</span><span>${f.pct===null?"":n1(f.pct)+"%"}</span></div>
+        <small>vendido ${n1(f.cons,2)} · teórico ${n1(f.teor,2)} · físico ${n1(f.fis,2)} ${f.i.tipo==="ml"?"botellas":"unid."}</small></div>`).join("") || `<div class="row"><span class="sub">Todo cuadra dentro del margen.</span></div>`}</div>
     <button type="button" class="swap" data-vertodo="1" style="justify-self:start">${verTodo?"Ver solo lo que no cuadra":"Ver todos los insumos"}</button>`}
     ${R.cerv.length ? `<p class="sec">Cerveza · vendido contra barriles usados («Usé 1» de Rosita)</p>
-    <div class="xl-wrap"><table class="xl"><thead><tr><th>Cerveza</th><th>Vendido L</th><th>= barriles</th><th>Usados</th><th>Dif. L</th><th>%</th><th></th></tr></thead>
-      <tbody>${R.cerv.map(x=>`<tr><td><b>${esc(x.b.nombre)}</b></td><td class="c num">${n1(x.cc/1000,1)}</td><td class="c num">${n1(x.eq,2)}</td><td class="c num">${x.us}</td><td class="c num">${n1(-x.dif*C.cfg.mlBarril/1000,1)}</td><td class="c num">${x.pct===null?"—":n1(x.pct)+"%"}</td><td>${pillEst(x.est)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="list">${R.cerv.map(x=>`<div class="rrow">
+        <div class="rr-h"><b>${esc(x.b.nombre)}</b>${pillEst(x.est)}</div>
+        <div class="rr-n"><span class="${x.dif>0?"neg":""}">${n1(-x.dif*C.cfg.mlBarril/1000,1)} L</span><span>${x.pct===null?"":n1(x.pct)+"%"}</span></div>
+        <small>vendido ${n1(x.cc/1000,1)} L = ${n1(x.eq,2)} barriles · usados ${x.us}</small></div>`).join("")}</div>
     <p class="sub" style="margin:0">Dif. negativa = se usaron más barriles de lo vendido (merma). «Revisar» = se vendió más de lo que marcó Rosita con «Usé 1». Barril = ${n1(C.cfg.mlBarril/1000,0)} L útiles.</p>` : ""}
     ${cerrada ? "" : `<button type="button" class="primary ${armCerrar?"armed":""}" id="cerrar">${armCerrar ? "¿Seguro? Toca otra vez para cerrar" : base ? "Guardar conteo como semana base" : "Cerrar semana y guardar en la planilla"}</button>`}
     <p class="sub" id="ctrl-save" style="margin:0">${guardando?"Guardando…":""}</p>`;
