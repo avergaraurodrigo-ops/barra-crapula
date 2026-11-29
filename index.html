@@ -254,6 +254,19 @@ nav button[aria-current="page"]{color:var(--amber)}
 .modo button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .primary:disabled{opacity:.6}
 .big output.none{color:var(--muted)}
+.weeknav{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.weeknav div{flex:1;min-width:0;text-align:center}
+.weeknav b{display:block;font-family:var(--f-display);font-size:22px}
+.weeknav small{color:var(--muted);font-size:12.5px}
+.crow{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.crow .nm{flex:1 1 100%;min-width:0}
+.crow .nm b{font-weight:600}
+.crow .nm small{display:block;color:var(--muted);font-size:12px}
+.mini{display:grid;gap:3px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.mlin{width:92px;border:1px solid var(--line);border-radius:8px;padding:9px 8px;background:var(--soft);font-size:16px;color:var(--ink);font-family:var(--f-mono)}
+.asig{flex:1 1 60%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:9px 8px;background:var(--soft);font-size:14px;color:var(--ink)}
+.primary.armed{background:var(--bad)}
+.xl td:first-child{white-space:normal;min-width:120px}
 </style>
 </head>
 <body>
@@ -417,6 +430,7 @@ const TABS = {
   cierre:["Cierre",'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'],
   resumen:["Resumen",'<path d="M3 13h4v8H3zM10 8h4v13h-4zM17 3h4v18h-4z"/>'],
   prebatch:["Prebatch",'<path d="M8 3h8M9 3v6l-4 8a3 3 0 0 0 3 4h8a3 3 0 0 0 3-4l-4-8V3"/><path d="M7 15h10"/>'],
+  control:["Control",'<path d="M9 3h6v3H9z"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><path d="M8 12l2.5 2.5L16 9"/>'],
   ingredientes:["Ingredientes",'<path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/><path d="M20.5 18.5L22 20"/>'],
   planilla:["Planilla",'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>']
 };
@@ -446,7 +460,7 @@ async function entrar(){
   try { const d = await post("getData"); lsSet("bc-clave", c); D=null; tab=null; aplicar(d); }
   catch(e){ CLAVE=""; vLogin(e.message==="CLAVE" ? "Esa clave no existe. Revisa mayúsculas y números." : "No se pudo conectar. Revisa la señal o el enlace de Google."); }
 }
-function salir(msg){ CLAVE=""; D=null; lsSet("bc-clave",null); lsSet("bc-cache",null); render(msg); }
+function salir(msg){ CLAVE=""; D=null; CTRL=null; semCtrl=null; lsSet("bc-clave",null); lsSet("bc-cache",null); render(msg); }
 
 /* ---------- dibujar ---------- */
 function render(msg){
@@ -461,7 +475,7 @@ function render(msg){
   document.querySelectorAll("#modo button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.modo===modo));
   $("#navin").style.gridTemplateColumns = `repeat(${tabs.length},1fr)`;
   $("#navin").innerHTML = tabs.map(t=>`<button type="button" data-tab="${t}" ${t===tab?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TABS[t][1]}</svg>${TABS[t][0]}</button>`).join("");
-  ({barriles:vBarriles,botellas:vBotellas,hielo:vHielo,cierre:vCierre,resumen:vResumen,prebatch:vPrebatch,ingredientes:vIngredientes,planilla:vPlanilla})[tab]();
+  ({barriles:vBarriles,botellas:vBotellas,hielo:vHielo,cierre:vCierre,resumen:vResumen,control:vControl,prebatch:vPrebatch,ingredientes:vIngredientes,planilla:vPlanilla})[tab]();
 }
 
 function vBarriles(){
@@ -573,19 +587,6 @@ function vResumen(){
     ${vFacturas(6) || `<p class="sub">Todavía no hay pedidos anotados.</p>`}`;
 }
 
-function vPrebatch(){
-  const pb = (D.prebatch||[]).slice().sort((a,b)=>["hacer","poco","hay"].indexOf(a.st)-["hacer","poco","hay"].indexOf(b.st));
-  app.innerHTML = `
-    <div><h1>Prebatch</h1><p class="sub">Syrups, pulpas y bases de la casa. Marca cómo está cada uno.</p></div>
-    <div class="filters">${["hacer","poco","hay"].map(s=>`<span class="chip">${{hacer:"Hacer hoy",poco:"Queda poco",hay:"Hay"}[s]} · <b class="num">${pb.filter(p=>p.st===s).length}</b></span>`).join("")}</div>
-    ${pb.map(p=>`
-      <div class="pb">
-        <div class="pb-h"><b>${esc(p.n)}</b></div>
-        <div class="seg" role="group" aria-label="Estado de ${esc(p.n)}">${[["hay","Hay"],["poco","Queda poco"],["hacer","Hacer hoy"]].map(([v,t])=>`<button type="button" data-pb="${esc(p.n)}" data-v="${v}" aria-pressed="${p.st===v}">${t}</button>`).join("")}</div>
-        ${p.va?`<div class="used">Va en: ${esc(p.va)}</div>`:""}
-      </div>`).join("")}`;
-}
-
 function vIngredientes(){
   const ql = q.trim().toLowerCase();
   const TIPOS = ["Cerveza","Licor y vino","Prebatch","Fruta y otros"];
@@ -690,11 +691,254 @@ function openBodega(c){
     <button type="button" class="del" id="s-cancel" style="color:var(--muted)">Cerrar</button>`);
 }
 
+/* ================= CONTROL SEMANAL (Lorena) ================= */
+const abiertas = new Set();
+let CTRL = null, semCtrl = null, ctrlCargando = false, verTodo = false, armCerrar = false;
+const dirty = {}; let tDirty = null, guardando = false;
+const norm = s => String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’‘´`]/g,"'").replace(/\s+/g," ").trim();
+const NO_BARRA = /(sandwich|papas|burger|burguer|quesadilla|tabla|salsa|mayonesa|^extra |latte|capuchino|americano|lungo|espresso doble|\btea\b|^te |infusi|burrito|chorip|nachos|kubbe|voladoras|colaci|^cena$|leche|donuts|degustaci|cumpleanos \(|papitas|prueba fiscal|promo pack|\blata\b|latas|grouller|michelada|chelada|tostadas|tortillas|hamburguesa)/;
+const isoHoy = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const lunesDe = iso => { const [y,m,dd]=iso.split("-").map(Number); const d=new Date(y,m-1,dd); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d; };
+const semanaPorDefecto = () => { const d=new Date(); d.setDate(d.getDate()-7); return isoHoy(lunesDe(isoHoy(d))); };
+const corta = iso => { const [y,m,d]=iso.split("-"); return `${d}/${m}`; };
+const n1 = (x,dec=1) => x===null||x===undefined||isNaN(x) ? "—" : Number(x).toLocaleString("es-CL",{maximumFractionDigits:dec,minimumFractionDigits:0});
+
+async function cargarControl(sem){
+  semCtrl = sem || semCtrl || semanaPorDefecto(); ctrlCargando = true; render();
+  try { const d = await post("getControl",{semana:semCtrl}); CTRL = d; semCtrl = d.semana; }
+  catch(e){ if(e.message==="CLAVE") return salir("Tu clave cambió. Escríbela de nuevo."); toast("No se pudo cargar el control: "+e.message, 4000); }
+  ctrlCargando = false; armCerrar = false; if(tab==="control") render();
+}
+async function postCtrl(api, data){ const d = await post(api, Object.assign({semana:semCtrl}, data)); if(d && d.semana){ CTRL=d; } return d; }
+
+/* índice de nombres de Toteat → recetas, formatos de cerveza y prebatch */
+function indice(){
+  const I = {};
+  const add = (alias, obj) => String(alias||"").split(";").map(s=>s.trim()).filter(Boolean).forEach(a=>{
+    let f=1; const m=a.match(/\*(\d+(?:[.,]\d+)?)$/); if(m){ f=Number(m[1].replace(",",".")); a=a.slice(0,m.index); }
+    (I[norm(a)] ||= []).push(Object.assign({f}, obj)); });
+  CTRL.recetas.forEach(r=>{ if(r.origen!=="prep") add(r.alias, {t:"r", key:r.key}); });
+  CTRL.formatos.forEach(f=>add(f.alias, {t:"f", key:f.key}));
+  CTRL.prebatch.forEach(p=>add(p.alias, {t:"p", key:p.n}));
+  return I;
+}
+function calcular(){
+  const C = CTRL, I = indice(), ign = new Set(C.ignorados.map(norm));
+  const vend = {};                                  // nombre normalizado → {n, bar, templo, v}
+  C.ventas.forEach(x=>{ const k=norm(x.n); const o = (vend[k] ||= {n:x.n, bar:0, templo:0, v:0}); if(x.local==="Templo") o.templo+=x.c; else o.bar+=x.c; o.v+=x.v; });
+  const qty = {};                                   // "t:key" → {bar, templo}
+  const sinReceta = [];
+  Object.entries(vend).forEach(([k,o])=>{
+    const t = I[k];
+    if(!t){ if(!ign.has(k) && !NO_BARRA.test(k) && (o.bar+o.templo)>0) sinReceta.push(o); return; }
+    t.forEach(x=>{ const q=(qty[x.t+":"+x.key] ||= {bar:0, templo:0}); q.bar += o.bar*x.f; q.templo += o.templo*x.f; });
+  });
+  const cfg = C.cfg, prep = k => (C.conteo["prep:"+k]?.valor) || 0;
+  const filas = C.insumos.map(i=>{
+    let ml = 0;
+    C.recetas.filter(r=>r.ins===i.id).forEach(r=>{
+      if(r.origen==="prep") ml += prep(r.p) * r.ml;
+      else { const q=qty["r:"+r.key]; if(q) ml += q.bar*r.ml + q.templo*(r.mlt ?? r.ml); }
+    });
+    const c = C.conteo[i.id] || {}, env = i.env || 1;
+    const inicio = C.inicio[i.id] ?? null, llego = c.llego || 0;
+    const contado = (c.cerradas !== null && c.cerradas !== undefined) || (i.tipo==="ml" && c.abierta !== null && c.abierta !== undefined);
+    const fis = contado ? (c.cerradas||0) + (i.tipo==="ml" ? (c.abierta||0)/env : 0) : null;
+    const cons = ml/env, teor = inicio===null ? null : inicio + llego - cons;
+    const dif = (fis===null || teor===null) ? null : fis - teor;
+    const difMl = dif===null ? null : dif*env, difP = (dif===null || i.precio===null) ? null : dif*i.precio;
+    const pct = (dif!==null && ml>0) ? -difMl/ml*100 : null;
+    const est = dif===null ? (fis===null ? "Sin contar" : "Base") : dif >= 0 ? (pct!==null && -pct > cfg.grave ? "Sobra" : "OK") : (pct===null ? "Falta" : pct >= cfg.grave ? "Grave" : pct >= cfg.alerta ? "Alerta" : "OK");
+    return {i, ml, cons, inicio, llego, fis, teor, dif, difMl, difP, pct, est, consP: i.precio===null ? 0 : cons*i.precio};
+  });
+  const cerv = C.cervezas.map(b=>{
+    let cc = 0; C.formatos.filter(f=>f.beer===b.id).forEach(f=>{ const q=qty["f:"+f.key]; if(q) cc += (q.bar+q.templo)*f.cc; });
+    const eq = cc/cfg.mlBarril, us = C.beer[b.id]?.usados || 0, ll = C.beer[b.id]?.llegaron || 0;
+    const dif = us - eq, pct = us>0 ? dif/us*100 : null;
+    const est = (us===0 && eq===0) ? "—" : us===0 ? "Sin barriles usados" : pct <= -cfg.grave ? "Revisar" : pct >= cfg.grave ? "Grave" : pct >= cfg.alerta ? "Alerta" : "OK";
+    return {b, cc, eq, us, ll, dif, pct, est};
+  }).filter(x=>x.cc>0 || x.us>0);
+  const pbs = C.prebatch.map(p=>{
+    const q = qty["p:"+p.n], vend = q ? q.bar+q.templo : 0, prod = C.lotes[p.n] || 0, ini = C.pbPrev[p.n] ?? null;
+    const esp = (ini||0) + prod - vend, enc = C.conteo["pb:"+p.n]?.valor ?? null, dif = enc===null ? null : enc - esp;
+    return {p, ini, prod, vend, esp, enc, dif, est: dif===null ? "Sin contar" : dif >= -0.5 ? "OK" : "Falta"};
+  });
+  const falt = filas.filter(f=>f.difP!==null && f.difP<0), totalP = -falt.reduce((a,f)=>a+f.difP,0);
+  const consP = filas.reduce((a,f)=>a+(f.dif!==null ? f.consP : 0),0);
+  const ventasBar = C.ventas.filter(x=>x.local!=="Templo"), ventasTem = C.ventas.filter(x=>x.local==="Templo");
+  return {filas, cerv, pbs, sinReceta, totalP, pctTot: consP>0 ? totalP/consP*100 : null,
+    rojos: filas.filter(f=>f.est==="Grave").length, amarillos: filas.filter(f=>f.est==="Alerta").length,
+    contados: filas.filter(f=>f.fis!==null).length, ventasBar, ventasTem};
+}
+const pillEst = e => `<span class="pill ${({OK:"ok",Alerta:"low",Grave:"out",Falta:"out",Sobra:"low","Sin contar":"mute",Base:"mute","—":"mute","Sin barriles usados":"low",Revisar:"low"})[e]||"mute"}">${esc(e)}</span>`;
+
+function vControl(){
+  if(!CTRL || ctrlCargando){ app.innerHTML = `<div><h1>Control semanal</h1><p class="sub">Cargando la semana…</p></div>`; if(!ctrlCargando && !CTRL) cargarControl(); return; }
+  const C = CTRL, R = calcular(), cerrada = !!C.cerrada, base = !C.hayPrev && !Object.keys(C.inicio).length;
+  const preps = [...new Set(C.recetas.filter(r=>r.origen==="prep").map(r=>r.p))];
+  const cats = [...new Set(C.insumos.map(i=>i.cat))];
+  const opcionesAsignar = `<option value="">Unir a…</option>
+    <optgroup label="Tragos y destilados">${C.recetas.filter(r=>r.origen!=="prep").map(r=>`<option value="recetas|${esc(r.key)}">${esc((C.insumos.find(i=>i.id===r.ins)||{}).n||r.ins)} · ${esc(r.p)}</option>`).join("")}</optgroup>
+    <optgroup label="Cerveza">${C.formatos.map(f=>`<option value="formatos|${esc(f.key)}">${esc(nomCerv(f.beer))} · ${esc(f.f)}</option>`).join("")}</optgroup>
+    <optgroup label="Prebatch">${C.prebatch.map(p=>`<option value="prebatch|${esc(p.n)}">${esc(p.n)}</option>`).join("")}</optgroup>`;
+  const peores = R.filas.filter(f=>f.dif!==null).sort((a,b)=>(a.difP??a.difMl/1000)-(b.difP??b.difMl/1000));
+  const lista = verTodo ? peores : peores.filter(f=>f.est!=="OK").slice(0,15);
+  app.innerHTML = `
+    <div><h1>Control semanal</h1><p class="sub">De lunes a lunes: lo vendido según las recetas contra lo que hay en la barra.</p></div>
+    <div class="weeknav"><button type="button" class="swap" data-sem="-7" aria-label="Semana anterior">◀</button>
+      <div><b>Lun ${corta(C.semana)} → Dom ${corta(C.hasta)}</b><small>${cerrada ? `Cerrada por ${esc(C.cerrada.por)} · ${esc(C.cerrada.fecha)}` : base ? "Semana base: el primer conteo deja el inicio" : "Abierta"}</small></div>
+      <button type="button" class="swap" data-sem="7" aria-label="Semana siguiente">▶</button></div>
+    ${cerrada ? `<div class="note">Esta semana ya está cerrada y guardada en la hoja «Control semanal». Puedes mirarla, pero no cambiarla.</div>` : ""}
+
+    <p class="sec">1 · Ventas de Toteat</p>
+    <div class="list">
+      <div class="row"><div class="nm"><b>Bar</b><small>${R.ventasBar.length ? `${R.ventasBar.length} productos · ${fmt(R.ventasBar.reduce((a,x)=>a+x.v,0))}` : "Sin pegar todavía"}</small></div>${R.ventasBar.length?'<span class="pill ok">Listo</span>':""}<button type="button" class="newkeg" data-pegar="Bar" ${cerrada?"disabled":""}>${R.ventasBar.length?"Cambiar":"Pegar"}</button></div>
+      <div class="row"><div class="nm"><b>Templo</b><small>${R.ventasTem.length ? `${R.ventasTem.length} productos · ${fmt(R.ventasTem.reduce((a,x)=>a+x.v,0))}` : "Opcional: solo si el Templo abrió"}</small></div>${R.ventasTem.length?'<span class="pill ok">Listo</span>':""}<button type="button" class="newkeg" data-pegar="Templo" ${cerrada?"disabled":""}>${R.ventasTem.length?"Cambiar":"Pegar"}</button></div>
+    </div>
+    ${R.sinReceta.length && !cerrada ? `<div class="note" style="border-color:var(--warn)"><b style="color:var(--warn)">${R.sinReceta.length} productos de Toteat sin receta.</b> Únelos a su receta o márcalos como «no es de barra». Se guarda para las próximas semanas.</div>
+      <div class="list">${R.sinReceta.sort((a,b)=>(b.bar+b.templo)-(a.bar+a.templo)).slice(0,40).map(o=>`
+        <div class="row" style="flex-wrap:wrap"><div class="nm" style="min-width:60%"><b>${esc(o.n)}</b><small>${o.bar+o.templo} vendidos</small></div>
+          <select class="asig" data-asig="${esc(o.n)}" aria-label="Unir ${esc(o.n)} a una receta">${opcionesAsignar}</select>
+          <button type="button" class="open" data-ign="${esc(o.n)}">No es de barra</button></div>`).join("")}</div>
+      <button type="button" class="swap" data-ignall="1" style="justify-self:start">Marcar los ${R.sinReceta.length} como «no es de barra»</button>` : ""}
+
+    <p class="sec">2 · Preparaciones de la semana (PREP)</p>
+    <div class="list">${preps.map(p=>{ const rs=C.recetas.filter(r=>r.origen==="prep"&&r.p===p), v=(C.conteo["prep:"+p]?.valor)||0;
+      return `<div class="row"><div class="nm"><b>${esc(p)}</b><small>${rs.map(r=>`${esc((C.insumos.find(i=>i.id===r.ins)||{}).n||r.ins)} ${n1(r.ml,0)} ml`).join(" · ")}</small></div>
+        <span class="stock"><button type="button" data-prep="${esc(p)}" data-d="-1" aria-label="Restar" ${cerrada?"disabled":""}>−</button><b class="num">${v}</b><button type="button" data-prep="${esc(p)}" data-d="1" aria-label="Sumar" ${cerrada?"disabled":""}>+</button></span></div>`; }).join("")}</div>
+
+    <p class="sec">3 · Conteo físico del lunes · ${R.contados} de ${R.filas.length}</p>
+    <p class="sub" style="margin:0">Cerradas con − / +. La abierta, escribe los ml que quedan (pésala). «Llegó» = botellas que llegaron en la semana.</p>
+    ${(()=>{ const pend = cats.find(cat=>R.filas.some(f=>f.i.cat===cat && f.fis===null)); return cats.map(cat=>{ const fs=R.filas.filter(f=>f.i.cat===cat), hechos=fs.filter(f=>f.fis!==null).length;
+      return `<details class="fac" data-cat="${esc(cat)}" ${(abiertas.has(cat) || (cat===pend && !abiertas.size)) && !cerrada ? "open":""}><summary><span class="fac-n"><b>${esc(cat)}</b></span><span class="sub" style="margin:0">${hechos}/${fs.length}</span></summary>
+        ${fs.map(f=>{ const i=f.i, c=C.conteo[i.id]||{}; return `<div class="crow">
+          <div class="nm"><b>${esc(i.n)}</b><small>${i.tipo==="ml"?`${n1(i.env,0)} ml`:"unidades"}${f.inicio!==null?` · inicio ${n1(f.inicio,2)}`:""}${f.ml?` · vendido ${n1(f.cons,2)}`:""}</small></div>
+          <label class="mini">Llegó<span class="stock"><button type="button" data-cnt="${esc(i.id)}" data-k="llego" data-d="-1" ${cerrada?"disabled":""}>−</button><b class="num">${c.llego||0}</b><button type="button" data-cnt="${esc(i.id)}" data-k="llego" data-d="1" ${cerrada?"disabled":""}>+</button></span></label>
+          <label class="mini">${i.tipo==="ml"?"Cerradas":"Unidades"}<span class="stock"><button type="button" data-cnt="${esc(i.id)}" data-k="cerradas" data-d="-1" ${cerrada?"disabled":""}>−</button><b class="num">${c.cerradas??"—"}</b><button type="button" data-cnt="${esc(i.id)}" data-k="cerradas" data-d="1" ${cerrada?"disabled":""}>+</button></span></label>
+          ${i.tipo==="ml"?`<label class="mini" for="ab-${esc(i.id)}">Abierta ml<input id="ab-${esc(i.id)}" class="mlin" data-ab="${esc(i.id)}" inputmode="numeric" value="${c.abierta??""}" placeholder="0" ${cerrada?"disabled":""}></label>`:""}
+          </div>`; }).join("")}</details>`; }).join(""); })()}
+
+    <p class="sec">4 · Prebatch en la barra</p>
+    <div class="list">${R.pbs.map(x=>`<div class="row"><div class="nm"><b>${esc(x.p.n)}</b><small>inicio ${x.ini??"—"} + preparadas ${x.prod} − vendidas ${x.vend} = esperado ${n1(x.esp,1)} porciones</small></div>
+      <label class="mini" for="pb-${esc(x.p.n)}">Hay<input id="pb-${esc(x.p.n)}" class="mlin" data-pbc="${esc(x.p.n)}" inputmode="decimal" value="${x.enc??""}" placeholder="porc." ${cerrada?"disabled":""}></label></div>`).join("")}</div>
+
+    <p class="sec">Resultado</p>
+    ${base && !cerrada ? `<div class="note">Primera semana: todavía no hay inventario inicial con qué comparar. Cuenta todo y cierra la semana: ese conteo queda como inicio del próximo lunes.</div>` : `
+    <div class="kpis four">
+      <div class="kpi ${R.totalP>0?"bad":""}"><span>Merma en plata</span><b class="num">${fmt(Math.round(R.totalP))}</b><small>lo que falta según precio neto</small></div>
+      <div class="kpi ${R.pctTot!==null&&R.pctTot>=C.cfg.grave?"bad":R.pctTot!==null&&R.pctTot>=C.cfg.alerta?"alert":""}"><span>Merma %</span><b class="num">${R.pctTot===null?"—":n1(R.pctTot)+"%"}</b><small>sobre lo vendido</small></div>
+      <div class="kpi ${R.rojos?"bad":""}"><span>En rojo</span><b class="num">${R.rojos}</b><small>sobre ${C.cfg.grave}% · ${R.amarillos} en amarillo</small></div>
+      <div class="kpi"><span>Contados</span><b class="num">${R.contados}/${R.filas.length}</b><small>insumos</small></div>
+    </div>
+    <div class="xl-wrap"><table class="xl"><thead><tr><th>Insumo</th><th>Vendido</th><th>Teórico</th><th>Físico</th><th>Dif. ml</th><th>Dif. $</th><th>%</th><th></th></tr></thead>
+      <tbody>${lista.map(f=>`<tr><td><b>${esc(f.i.n)}</b></td><td class="c num">${n1(f.cons,2)}</td><td class="c num">${n1(f.teor,2)}</td><td class="c num">${n1(f.fis,2)}</td>
+        <td class="c num">${n1(f.difMl,0)}</td><td class="c num">${f.difP===null?"—":fmt(Math.round(f.difP))}</td><td class="c num">${f.pct===null?"—":n1(f.pct)+"%"}</td><td>${pillEst(f.est)}</td></tr>`).join("") || `<tr><td colspan="8">Todo cuadra dentro del margen.</td></tr>`}</tbody></table></div>
+    <button type="button" class="swap" data-vertodo="1" style="justify-self:start">${verTodo?"Ver solo lo que no cuadra":"Ver todos los insumos"}</button>`}
+    ${R.cerv.length ? `<p class="sec">Cerveza · vendido contra barriles usados («Usé 1» de Rosita)</p>
+    <div class="xl-wrap"><table class="xl"><thead><tr><th>Cerveza</th><th>Vendido L</th><th>= barriles</th><th>Usados</th><th>Dif. L</th><th>%</th><th></th></tr></thead>
+      <tbody>${R.cerv.map(x=>`<tr><td><b>${esc(x.b.nombre)}</b></td><td class="c num">${n1(x.cc/1000,1)}</td><td class="c num">${n1(x.eq,2)}</td><td class="c num">${x.us}</td><td class="c num">${n1(-x.dif*C.cfg.mlBarril/1000,1)}</td><td class="c num">${x.pct===null?"—":n1(x.pct)+"%"}</td><td>${pillEst(x.est)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="sub" style="margin:0">Dif. negativa = se usaron más barriles de lo vendido (merma). «Revisar» = se vendió más de lo que marcó Rosita con «Usé 1». Barril = ${n1(C.cfg.mlBarril/1000,0)} L útiles.</p>` : ""}
+    ${cerrada ? "" : `<button type="button" class="primary ${armCerrar?"armed":""}" id="cerrar">${armCerrar ? "¿Seguro? Toca otra vez para cerrar" : base ? "Guardar conteo como semana base" : "Cerrar semana y guardar en la planilla"}</button>`}
+    <p class="sub" id="ctrl-save" style="margin:0">${guardando?"Guardando…":""}</p>`;
+}
+
+/* guardar conteo: se juntan los cambios y se envían solos */
+function marcar(clave, cambios){
+  CTRL.conteo[clave] = Object.assign({cerradas:null, abierta:null, llego:null, valor:null}, CTRL.conteo[clave]||{}, cambios);
+  dirty[clave] = true; clearTimeout(tDirty); tDirty = setTimeout(enviarConteo, 1200);
+}
+async function enviarConteo(){
+  const claves = Object.keys(dirty); if(!claves.length) return;
+  claves.forEach(k=>delete dirty[k]); guardando = true; const s=$("#ctrl-save"); if(s) s.textContent="Guardando…";
+  try { await post("conteo", {semana:semCtrl, items: claves.map(k=>Object.assign({clave:k}, CTRL.conteo[k]))}); }
+  catch(e){ claves.forEach(k=>dirty[k]=true); toast("No se guardó el conteo: "+e.message+". Reintento en un rato.", 4000); clearTimeout(tDirty); tDirty=setTimeout(enviarConteo, 8000); }
+  guardando = false; const s2=$("#ctrl-save"); if(s2) s2.textContent = Object.keys(dirty).length ? "Pendiente…" : "Guardado ✓";
+}
+
+/* pegar reporte de Toteat */
+function parseToteat(txt){
+  const out = {}, num = s => Number(String(s).replace(/\$/g,"").replace(/\./g,"").replace(",",".")) || 0;
+  String(txt||"").split(/\r?\n/).forEach(l=>{
+    const m = l.match(/^\s*(.+?)\s*\t\s*\$?\s*(-?[\d.,]+)\s*\t\s*(-?[\d.,]+)\s*$/) || l.match(/^\s*(.+?)\s+\$\s*(-?[\d.,]+)\s+(-?[\d.,]+)\s*$/);
+    if(!m) return; const n = m[1].trim(); if(/^(total|producto)$/i.test(n)) return;
+    const o = (out[norm(n)] ||= {n, c:0, v:0}); o.c += num(m[3]); o.v += num(m[2]);
+  });
+  return Object.values(out);
+}
+let pegLocal = "Bar";
+function openPegar(local){
+  pegLocal = local;
+  openSheet(`<h2 id="sh-t">Ventas Toteat · ${esc(local)}</h2>
+    <p class="sub" style="margin:0">En Toteat: <b>Venta Productos</b> → Desde el lunes ${corta(CTRL.semana)} hasta el domingo ${corta(CTRL.hasta)}${local==="Templo"?" (local Templo)":""}. Copia la tabla completa (Producto, Venta, Cantidad) y pégala aquí.</p>
+    <textarea id="peg-txt" style="min-height:180px;font-family:var(--f-mono);font-size:12.5px" placeholder="Gula Pinta (Pale Lager)	$412.000	103"></textarea>
+    <p class="sub" id="peg-info" style="margin:0"></p>
+    <p class="err" id="s-err" hidden></p>
+    <div class="acts"><button type="button" class="del" id="s-cancel" style="color:var(--muted)">Cancelar</button><button type="button" class="primary" id="peg-ok">Guardar ventas</button></div>`);
+  const t=$("#peg-txt"); t.addEventListener("input", ()=>{ const f=parseToteat(t.value); $("#peg-info").textContent = f.length ? `Leí ${f.length} productos · ${f.reduce((a,x)=>a+x.c,0)} unidades · ${fmt(f.reduce((a,x)=>a+x.v,0))}` : "Todavía no reconozco filas. Deben venir con Producto, $Venta y Cantidad."; });
+  setTimeout(()=>t.focus(),50);
+}
+function cerrarFilas(R){
+  const r2 = x => x===null||x===undefined||isNaN(x) ? "" : Math.round(x*1000)/1000;
+  const filas = R.filas.map(f=>[f.i.id, f.i.cat, f.i.n, f.i.env, r2(f.inicio), r2(f.llego), r2(f.cons), r2(f.teor), r2(f.fis), r2(f.dif), r2(f.difMl), f.difP===null?"":Math.round(f.difP), f.pct===null?"":Math.round(f.pct*10)/10, f.est]);
+  R.cerv.forEach(x=>filas.push(["cerveza:"+x.b.id, "Cerveza", x.b.nombre, CTRL.cfg.mlBarril, "", x.ll, r2(x.eq), "", x.us, r2(x.eq-x.us), Math.round((x.eq-x.us)*CTRL.cfg.mlBarril), "", x.pct===null?"":Math.round(x.pct*10)/10, x.est]));
+  R.pbs.forEach(x=>filas.push(["pb:"+x.p.n, "Prebatch", x.p.n, x.p.porcion, r2(x.ini), x.prod, x.vend, r2(x.esp), r2(x.enc), r2(x.dif), x.dif===null?"":Math.round(x.dif*x.p.porcion), "", "", x.est]));
+  return filas;
+}
+async function controlClick(b, d){
+  if(d.sem){ const dd=lunesDe(semCtrl); dd.setDate(dd.getDate()+Number(d.sem)); if(Object.keys(dirty).length) await enviarConteo(); cargarControl(isoHoy(dd)); return true; }
+  if(d.pegar){ openPegar(d.pegar); return true; }
+  if(b.id==="peg-ok"){ const f=parseToteat($("#peg-txt").value); if(!f.length) { errSheet("No reconozco filas de Toteat. Copia la tabla con Producto, Venta y Cantidad."); return true; }
+    ocupado("peg-ok","Guardando…"); try{ await postCtrl("ventas",{local:pegLocal, filas:f}); closeSheet(); toast(`Ventas del ${pegLocal} guardadas: ${f.length} productos`); }catch(e){ libre("peg-ok"); errSheet(e.message); } return true; }
+  if(d.ign){ try{ await postCtrl("ignorar",{nombre:d.ign}); render(); }catch(e){ toast(e.message,4000); } return true; }
+  if(d.ignall){ const R=calcular(); try{ await postCtrl("ignorar",{nombres:R.sinReceta.map(o=>o.n)}); render(); toast("Listo, no vuelven a aparecer"); }catch(e){ toast(e.message,4000); } return true; }
+  if(d.vertodo){ verTodo=!verTodo; render(); return true; }
+  if(d.prep){ const v=Math.max(0,((CTRL.conteo["prep:"+d.prep]?.valor)||0)+Number(d.d)); marcar("prep:"+d.prep,{valor:v}); render(); return true; }
+  if(d.cnt){ const c=CTRL.conteo[d.cnt]||{}; const v=Math.max(0,(c[d.k]??0)+Number(d.d)); marcar(d.cnt,{[d.k]:v}); render(); return true; }
+  if(b.id==="cerrar"){ if(!armCerrar){ armCerrar=true; render(); return true; }
+    if(Object.keys(dirty).length) await enviarConteo();
+    const R=calcular(); ocupado("cerrar","Guardando…");
+    try{ await postCtrl("cerrar",{filas:cerrarFilas(R), total:R.totalP, pct:R.pctTot||0, rojos:R.rojos}); armCerrar=false; render(); toast("Semana cerrada y guardada en la planilla"); }
+    catch(e){ libre("cerrar"); toast("No se cerró: "+e.message, 5000); }
+    return true; }
+  return false;
+}
+document.addEventListener("toggle", e=>{ const c=e.target?.dataset?.cat; if(c){ e.target.open ? abiertas.add(c) : abiertas.delete(c); } }, true);
+document.addEventListener("change", async e=>{
+  const t=e.target;
+  if(t.dataset.ab){ const v=t.value.trim()===""?null:Math.max(0,Number(t.value.replace(",","."))||0); marcar(t.dataset.ab,{abierta:v}); render(); }
+  if(t.dataset.pbc){ const v=t.value.trim()===""?null:Math.max(0,Number(t.value.replace(",","."))||0); marcar("pb:"+t.dataset.pbc,{valor:v}); render(); }
+  if(t.dataset.asig && t.value){ const [hoja,...k]=t.value.split("|"); const key=k.join("|");
+    try{ await postCtrl("alias",{hoja, key, nombre:t.dataset.asig}); render(); toast("Unido. Desde ahora se cuenta solo."); }catch(err){ toast(err.message,4000); render(); } }
+});
+
+/* ===== Prebatch (porciones) ===== */
+function vPrebatch(){
+  const pb = (D.prebatch||[]);
+  app.innerHTML = `
+    <div><h1>Prebatch</h1><p class="sub">Negroni, Clavo oxidado, Padrino, Trátame y Llueva café: se controlan por porciones, como en tu planilla.</p></div>
+    <div class="note">Cuando prepares un lote, toca <b>Preparé</b> y anota las porciones. El lunes, en <b>Control</b>, cuentas las porciones que quedan y la app compara con lo vendido en Toteat.</div>
+    ${pb.map(p=>`
+      <div class="pb">
+        <div class="pb-h"><b>${esc(p.n)}</b><span class="tag">${p.porcion} ml por porción</span><button type="button" class="newkeg" data-lote="${esc(p.n)}">Preparé</button></div>
+        <div class="seg" role="group" aria-label="Estado de ${esc(p.n)}">${[["hay","Hay"],["poco","Queda poco"],["hacer","Hacer hoy"]].map(([v,t])=>`<button type="button" data-pb="${esc(p.n)}" data-v="${v}" aria-pressed="${p.st===v}">${t}</button>`).join("")}</div>
+      </div>`).join("")}`;
+}
+function openLote(n){
+  openSheet(`<h2 id="sh-t">Preparé ${esc(n)}</h2>
+    <label class="f" for="lt-n">¿Cuántas porciones?<input id="lt-n" inputmode="numeric" placeholder="Ej.: 16"></label>
+    <p class="err" id="s-err" hidden></p>
+    <div class="acts"><button type="button" class="del" id="s-cancel" style="color:var(--muted)">Cancelar</button><button type="button" class="primary" id="lt-ok" data-n="${esc(n)}">Guardar</button></div>`);
+  setTimeout(()=>$("#lt-n")?.focus(),50);
+}
+
 /* ---------- toques ---------- */
 document.addEventListener("click", async ev=>{
   if(ev.target.id==="scrim"){ closeSheet(); return; }
   const b = ev.target.closest("button"); if(!b || b.disabled) return;
   const d = b.dataset;
+  if(tab==="control" && CTRL && await controlClick(b,d)) return;
+  if(d.lote){ openLote(d.lote); return; }
+  if(b.id==="lt-ok"){ const n=Number($("#lt-n").value)||0; if(n<=0) return errSheet("Escribe cuántas porciones preparaste."); ocupado("lt-ok","Guardando…"); try{ await call("lote",{prebatch:d.n, porciones:n}); closeSheet(); toast(`${d.n}: +${n} porciones`); }catch(e){ libre("lt-ok"); errSheet(e.message); } return; }
   /* entrada */
   if(b.id==="g-ok"){ const u=$("#g-url").value.trim();
     if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) { vConectar("Ese no es el enlace correcto. Debe empezar con https://script.google.com y terminar en /exec."); return; }
