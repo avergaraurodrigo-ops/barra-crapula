@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Barra Crápula</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#123a2e">
+<meta name="theme-color" content="#10251e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Barra">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ultra&family=Lexend:wght@300;400;500;600;700&display=swap">
 <style>
 html{-webkit-text-size-adjust:100%}
 body{margin:0;padding-top:env(safe-area-inset-top,0px)}
@@ -275,43 +275,100 @@ nav button[aria-current="page"]{color:var(--amber)}
 .rrow small{color:var(--muted);font-size:12.5px}
 .xl td:first-child{white-space:normal;min-width:120px}
 
-/* ===== Paleta Crápula (verde de la carta, naranjo y rosado) ===== */
-:root{--verde:#123a2e;--verde2:#1d5442;--verde-soft:#e3efe8;--rosa:#d6438a;--rosa-soft:#fbe6f0;--bg:#f1f4ef;--soft:#f6f8f4;--line:#dde4dc;--amber:#d4862a;--amber-soft:#fcefdc}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--verde:#0c2a21;--verde2:#16463a;--verde-soft:#17352b;--rosa:#f07ab4;--rosa-soft:#3d1c2c;--bg:#101614;--soft:#1a221f;--line:#2b3833;--amber:#f0a14a;--amber-soft:#3a2814}}
-:root[data-theme="dark"]{--verde:#0c2a21;--verde2:#16463a;--verde-soft:#17352b;--rosa:#f07ab4;--rosa-soft:#3d1c2c;--bg:#101614;--soft:#1a221f;--line:#2b3833;--amber:#f0a14a;--amber-soft:#3a2814}
-body::before{background:var(--verde)}
-header{background:linear-gradient(135deg,var(--verde),var(--verde2));border-bottom:0;color:#fff}
-header .mark{background:var(--amber);color:#1f1712}
-header .who b{color:#fff} header .who small{color:#cfe3d8}
-header .live{color:#9be7b9} header .live.off{color:#ffc58a}
-header .swap{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
-header .modo button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
-header .modo button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#1f1712}
-nav{background:var(--verde);border-top:0}
-nav button{color:#cfe3d8}
+/* ===== Pizarra Crápula =====
+   Pizarra verde de la carta, tiza, etiquetas naranjas rasgadas (lo único llamativo), rosado de los pecados para alertas.
+   Ultra solo en títulos y números grandes; Lexend para todo lo demás. */
+:root:not(#z){
+  --bg:#173329; --card:#1f4236; --soft:#28503f; --ink:#f1ece0; --muted:#b8c7bc; --line:rgba(241,236,224,.16);
+  --amber:#e38b2c; --amber-soft:rgba(227,139,44,.16); --ok:#8fd6a8; --ok-soft:rgba(143,214,168,.14);
+  --warn:#f2a650; --warn-soft:rgba(242,166,80,.16); --bad:#ef6aa8; --bad-soft:rgba(226,85,154,.18);
+  --tiza:rgba(241,236,224,.22); --negro:#1a120b; --noche:#10251e;
+  --f-display:"Ultra","Rockwell Extra Bold","Rockwell",Georgia,serif; --f-body:"Lexend",system-ui,sans-serif; --f-mono:"Lexend",system-ui,sans-serif;
+  color-scheme:dark;
+}
+body{background:var(--bg) radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,.05), transparent 70%) fixed;color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.5}
+body::before{background:var(--noche)}
+.num{font-family:var(--f-body);font-variant-numeric:tabular-nums}
+header{background:var(--noche);border-bottom:1px dashed var(--tiza);color:var(--ink)}
+.mark{background:var(--amber);color:var(--negro);font-family:var(--f-display);font-size:21px;border-radius:4px;clip-path:polygon(4% 8%,96% 0,100% 90%,6% 100%);width:42px}
+.who b{font-family:var(--f-display);font-weight:400;font-size:21px;letter-spacing:.01em;color:var(--ink)}
+.who small{color:var(--muted)}
+.live{color:var(--ok)} .live::before{background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.swap{background:transparent;border:1px solid var(--tiza);color:var(--ink);border-radius:8px}
+.modo button{background:transparent;border-color:var(--tiza);color:var(--ink)}
+.modo button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--negro)}
+h1{font-family:var(--f-display);font-weight:400;font-size:30px;line-height:1.08;color:var(--ink);text-shadow:3px 3px 0 rgba(0,0,0,.35);letter-spacing:.005em}
+.sub{color:var(--muted)}
+/* etiqueta rasgada: el único gesto fuerte */
+.sec{justify-self:start;display:inline-block;margin:10px 0 -2px 2px;padding:7px 16px 8px;background:var(--amber);color:var(--negro);
+  font-family:var(--f-display);font-weight:400;font-size:15px;letter-spacing:.01em;text-transform:none;line-height:1.15;
+  clip-path:polygon(0 12%,3% 0,22% 8%,47% 0,71% 9%,97% 1%,100% 30%,98% 62%,100% 95%,74% 100%,50% 91%,26% 100%,2% 93%,0 60%);transform:rotate(-1.2deg)}
+.sec:nth-of-type(even){transform:rotate(.8deg)}
+/* listas como pizarra: sin tarjetas con sombra, líneas de tiza */
+.list,.prov,.log,.sum,.ice,.pb,.ing,.fac,.kpi,.weeknav,.tap,.user{background:var(--card);border:0;border-radius:12px}
+.row,.rrow,.krow,.crow{border-top:1px dashed var(--tiza)}
+.row:first-child,.rrow:first-child{border-top:0}
+.prov h3{border-bottom:1px dashed var(--tiza);font-family:var(--f-body);font-weight:600}
+.kpi{padding:12px 14px}
+.kpi span{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--muted)}
+.kpi b{font-family:var(--f-display);font-weight:400;font-size:30px;line-height:1.15;color:var(--ink)}
+.kpi.alert b{color:var(--warn)} .kpi.bad b{color:var(--bad)}
+.kpi small{color:var(--muted)}
+.qty{font-family:var(--f-display);font-weight:400;font-size:28px;color:var(--ink)}
+.q1{color:var(--warn)} .q0{color:var(--bad)}
+.nmbtn b,.tap-name b,.ice-h b,.user b{font-family:var(--f-display);font-weight:400;font-size:18px;color:var(--ink);letter-spacing:.01em}
+.nmbtn small,.row .nm small{color:var(--muted)}
+.dot2{width:16px;height:15px;border-radius:62% 38% 55% 45%/48% 60% 40% 52%;box-shadow:none}
+.chip{background:transparent;border:1px solid var(--tiza);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--noche)}
+.stock{border-color:var(--tiza)} .stock button{background:rgba(241,236,224,.08);color:var(--ink)}
+.edit,.open,.bodbtn{background:rgba(241,236,224,.06);border:1px solid var(--tiza);color:var(--ink)}
+.bodbtn b{color:var(--ink)}
+.use,.newkeg{border:1.5px solid var(--amber);color:var(--amber);background:transparent}
+.use:disabled{opacity:.3}
+.primary{background:var(--amber);color:var(--negro);font-weight:700;border-radius:10px}
+.primary.arrive{background:var(--amber);color:var(--negro)}
+.primary.armed{background:var(--bad);color:var(--negro)}
+.add{border:1.5px dashed var(--tiza);color:var(--amber)}
+.del{border-color:var(--tiza)}
+.f input,.search,textarea,.mlin,.asig,.line select,.line input{background:rgba(0,0,0,.18);border:1px solid var(--tiza);color:var(--ink)}
+.f{color:var(--muted)}
+.opt{background:transparent;border-color:var(--tiza);color:var(--ink)}
+.opt[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--noche)}
+.note{background:var(--amber-soft);border:0;color:var(--ink);border-radius:10px}
+.pill{font-weight:600}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.low{background:var(--warn-soft);color:var(--warn)}
+.pill.out{background:var(--bad-soft);color:var(--bad)} .pill.mute{background:rgba(241,236,224,.08);color:var(--muted);border:0}
+.tag{background:rgba(241,236,224,.08);border:0;color:var(--muted);text-transform:none;letter-spacing:0}
+.tag.pre{background:var(--amber-soft);color:var(--amber)}
+.drinks span{background:rgba(241,236,224,.06);border-color:var(--tiza)}
+.seg button{background:rgba(241,236,224,.06);border-color:var(--tiza);color:var(--ink)}
+.ice{background:linear-gradient(180deg,rgba(140,205,235,.16),var(--card) 70%)}
+.big button{background:rgba(241,236,224,.08);border-color:var(--tiza);color:var(--ink)}
+.big output{font-family:var(--f-display);font-weight:400}
+.bar{background:rgba(0,0,0,.2);border-color:var(--tiza)}
+.weeknav b{font-family:var(--f-display);font-weight:400;font-size:17px;white-space:nowrap}
+.fac summary b{font-weight:600}
+.code{font-family:var(--f-body);background:rgba(0,0,0,.2);border-color:var(--tiza);color:var(--ink);letter-spacing:.03em}
+.rr-n{font-family:var(--f-body);font-weight:500}
+.rr-n .neg{color:var(--bad)}
+.xl-wrap{background:var(--card);border:0}
+.xl th,.xl td{border-color:var(--tiza)} .xl thead th{background:rgba(0,0,0,.18);color:var(--muted);text-transform:none;letter-spacing:0;font-size:12.5px}
+.xl td.today{background:var(--amber-soft)}
+.who-pill{background:rgba(241,236,224,.08);border:0}
+.log time{font-family:var(--f-body)}
+nav{background:var(--noche);border-top:1px dashed var(--tiza)}
+nav button{color:var(--muted);font-weight:500}
 nav button[aria-current="page"]{color:var(--amber)}
-nav button[aria-current="page"] .temo{background:rgba(212,134,42,.22)}
+nav button[aria-current="page"] .temo{background:var(--amber-soft)}
 .temo{font-size:21px;line-height:1;width:44px;height:30px;display:grid;place-items:center;border-radius:999px}
-h1{color:var(--verde2)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) h1{color:#e9f3ee}}
-:root[data-theme="dark"] h1{color:#e9f3ee}
-.sec{color:var(--verde2);font-size:12.5px}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sec{color:#9cc9b4}}
-:root[data-theme="dark"] .sec{color:#9cc9b4}
-.primary{background:var(--verde2);color:#fff}
-.primary.arrive{background:linear-gradient(135deg,var(--amber),#c0651c);color:#1f1712}
-.kpi{background:var(--verde-soft);border-color:transparent}
-.kpi.alert{background:var(--amber-soft)} .kpi.bad{background:var(--rosa-soft)}
-.kpi.bad b{color:var(--rosa)}
-.chip[aria-pressed="true"]{background:var(--verde2);border-color:var(--verde2);color:#fff}
-.user{border-width:2px}
-.weeknav{background:linear-gradient(135deg,var(--verde-soft),var(--amber-soft));border-color:transparent}
-.fac summary b{font-size:16px}
-.note{background:var(--amber-soft);border-color:transparent;color:var(--ink)}
-.pb{border-left:0}
-.ice{background:linear-gradient(180deg,#e6f3fb,var(--card))}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ice{background:linear-gradient(180deg,#14303d,var(--card))}}
-:root[data-theme="dark"] .ice{background:linear-gradient(180deg,#14303d,var(--card))}
+.sheet{background:var(--card)} .grab{background:var(--tiza)}
+.sheet h2{font-family:var(--f-display);font-weight:400}
+.toast{background:var(--ink);color:var(--noche)}
+.scrim{background:rgba(5,12,9,.6)}
+.err{color:var(--bad)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.gate h1{font-size:34px}
 </style>
 </head>
 <body>
@@ -487,14 +544,14 @@ const misTabs = () => { const t = D.user.tabs; if(D.user.id!=="admin") return t;
 /* ---------- pantallas de entrada ---------- */
 function vConectar(msg=""){
   app.innerHTML = `<div class="gate">
-    <div><h1>🔌 Conectar la app</h1><p class="sub">Solo se hace una vez. Pega el enlace de Google que termina en <b>/exec</b> (no la clave).</p></div>
+    <div><h1>Conectar la app</h1><p class="sub">Solo se hace una vez. Pega el enlace de Google que termina en <b>/exec</b> (no la clave).</p></div>
     <label class="f" for="g-url">Enlace de Google<input id="g-url" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
     <p class="err" id="g-err">${esc(msg)}</p>
     <button type="button" class="primary" id="g-ok">Conectar</button></div>`;
 }
 function vLogin(msg=""){
   app.innerHTML = `<div class="gate">
-    <div><h1>👋 ¿Quién eres?</h1><p class="sub">Escribe tu clave. Cada una ve solo lo suyo.</p></div>
+    <div><h1>¿Quién eres?</h1><p class="sub">Escribe tu clave. Cada una ve solo lo suyo.</p></div>
     <label class="f" for="g-clave">Tu clave<input id="g-clave" autocomplete="off" autocapitalize="characters" placeholder="Ej.: ROSA00"></label>
     <p class="err" id="g-err">${esc(msg)}</p>
     <button type="button" class="primary" id="g-in">Entrar</button>
@@ -531,7 +588,7 @@ function vBarriles(){
   const lista = cervezas().filter(c => filtro==="Todas" || (filtro==="Por pedir" ? c.on && bod(c)<=1 : c.grupo===filtro));
   const ult = facturas()[0];
   app.innerHTML = `
-    <div><h1>🍺 Barriles</h1><p class="sub">${hoy} · stock en bodega y pedidos</p></div>
+    <div><h1>Barriles</h1><p class="sub">${hoy} · stock en bodega y pedidos</p></div>
     <button type="button" class="primary arrive" data-llegada="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13v10H3z"/><path d="M16 10h4l1 3v4h-5"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Pedido nuevo de barriles</button>
     <div class="kpis">
       <div class="kpi"><span>En stock</span><b class="num">${cervezas().reduce((a,c)=>a+bod(c),0)}</b><small>barriles</small></div>
@@ -565,7 +622,7 @@ function vFacturas(max){
 function vBotellas(){
   const bajas = botBajas().length, sin = D.botellas.filter(b=>b.cerradas===null).length;
   app.innerHTML = `
-    <div><h1>🍾 Botellas</h1><p class="sub">Cerradas con − / +. La abierta, toca para cambiar cómo está.</p></div>
+    <div><h1>Botellas</h1><p class="sub">Cerradas con − / +. La abierta, toca para cambiar cómo está.</p></div>
     ${bajas?`<div class="note" style="border-color:var(--warn);color:var(--warn)">${bajas} botella${bajas===1?"":"s"} bajo el mínimo · le aparecen a Lorena para pedir</div>`:""}
     ${sin?`<div class="note">${sin} sin contar todavía (dicen «—»).</div>`:""}
     ${secciones().map(g=>`
@@ -580,7 +637,7 @@ function vBotellas(){
 
 function vHielo(){
   app.innerHTML = `
-    <div><h1>🧊 Hielo</h1><p class="sub">${hoy} · cuenta las bolsas en la conservadora</p></div>
+    <div><h1>Hielo</h1><p class="sub">${hoy} · cuenta las bolsas en la conservadora</p></div>
     ${D.hielo.map(h=>{const v=h.v??0, low=h.v!==null&&h.v<h.min;return `
       <section class="ice">
         <div class="ice-h"><b>${esc(h.n)}</b><span class="pill ${h.v===null?"mute":low?"low":"ok"}">${h.v===null?"Sin contar":low?`Faltan ${h.min-h.v}`:"Alcanza"}</span></div>
@@ -595,7 +652,7 @@ function vCierre(){
   const act = cervezas().filter(c=>c.on);
   const agot = act.filter(c=>!bod(c)).map(c=>c.nombre), uno = act.filter(c=>bod(c)===1).map(c=>c.nombre);
   app.innerHTML = `
-    <div><h1>✅ Cierre del día</h1><p class="sub">Revisa y envía. Queda en la planilla con fecha y hora, y Lorena lo ve al tiro.</p></div>
+    <div><h1>Cierre del día</h1><p class="sub">Revisa y envía. Queda en la planilla con fecha y hora, y Lorena lo ve al tiro.</p></div>
     <div class="sum">
       <div><span>Queda 1 barril</span><b>${esc(uno.join(", "))||"Ninguna"}</b></div>
       <div><span>Sin stock</span><b>${esc(agot.join(", "))||"Ninguna"}</b></div>
@@ -619,7 +676,7 @@ function vResumen(){
   const ultimo = (D.registro||[]).find(h=>h.who==="Rosita");
   const act = cervezas().filter(c=>c.on);
   app.innerHTML = `
-    <div><h1>📊 Toda la barra</h1><p class="sub">${hoy} · última actualización de Rosita: ${ultimo?esc(ultimo.t):"—"}</p></div>
+    <div><h1>Toda la barra</h1><p class="sub">${hoy} · última actualización de Rosita: ${ultimo?esc(ultimo.t):"—"}</p></div>
     <div class="kpis four">
       <div class="kpi alert"><span>Cervezas por pedir</span><b class="num">${act.filter(c=>bod(c)<=1).length}</b><small>${cervezas().reduce((a,c)=>a+bod(c),0)} barriles en stock</small></div>
       <div class="kpi ${botBajas().length?"alert":""}"><span>Botellas bajo mínimo</span><b class="num">${botBajas().length}</b><small>de ${D.botellas.length}</small></div>
@@ -631,7 +688,7 @@ function vResumen(){
       <div class="prov"><h3>${esc(prov)}<span>${its.length}</span></h3>
         <div>${its.map(t=>`<div class="row"><div class="nm"><b style="font-weight:500">${esc(t)}</b></div></div>`).join("")}</div></div>`).join("") || `<p class="sub">No hay nada que pedir.</p>`}
     <p class="note">Los mínimos y proveedores se cambian directo en la planilla de Google (hojas Botellas y Hielo).</p>
-    <p class="sec">🧾 Facturas de barriles · las anota Rosita</p>
+    <p class="sec">🧾 Facturas de barriles</p>
     ${vFacturas(6) || `<p class="sub">Todavía no hay pedidos anotados.</p>`}`;
 }
 
@@ -654,7 +711,7 @@ function vIngredientes(){
         <div class="drinks">${t.ing.map(i=>`<span>${esc(i)}</span>`).join("")}</div></div>`).join("")}`:""}).join("");
   }
   app.innerHTML = `
-    <div><h1>🍋 Ingredientes</h1><p class="sub">La carta separada por ingrediente: qué tragos se quedan sin hacer si se acaba algo.</p></div>
+    <div><h1>Ingredientes</h1><p class="sub">La carta separada por ingrediente: qué tragos se quedan sin hacer si se acaba algo.</p></div>
     <div class="filters" role="group" aria-label="Vista">
       <button type="button" class="chip" data-vi="ing" aria-pressed="${vistaIng==="ing"}">Por ingrediente · ${Object.keys(MAPA).length}</button>
       <button type="button" class="chip" data-vi="trago" aria-pressed="${vistaIng==="trago"}">Por trago · ${TRAGOS.length}</button>
@@ -671,11 +728,11 @@ function vPlanilla(){
     return `<div class="xl-wrap"><table class="xl"><thead><tr><th>${tipo==="Barriles"?"Cerveza":"Producto"}</th>${pd.fechas.slice().reverse().map(f=>`<th>${esc(String(f).slice(0,5))}</th>`).join("")}</tr></thead>
       <tbody>${fs.map(f=>`<tr><td><b>${esc(f.n)}</b></td>${f.vals.slice().reverse().map((v,i)=>`<td class="c num ${i===0?"today":""}">${v===""||v===null?"—":esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; };
   app.innerHTML = `
-    <div><h1>📑 Planilla en vivo</h1><p class="sub">Lo mismo que ves en Google Sheets, con los últimos días. La columna de hoy va primero.</p></div>
+    <div><h1>Planilla en vivo</h1><p class="sub">Lo mismo que ves en Google Sheets, con los últimos días. La columna de hoy va primero.</p></div>
     <p class="sec">🍺 Barriles en stock por día</p>${tabla("Barriles")}
     <p class="sec">🍾 Botellas cerradas por día</p>${tabla("Botellas")}
     <p class="sec">🧊 Hielo por día</p>${tabla("Hielo")}
-    <p class="sec">🕓 Registro · la memoria</p>
+    <p class="sec">🕓 Registro</p>
     <div class="log">${(D.registro||[]).slice(0,40).map(h=>`
       <div class="row"><time>${esc(h.t)}</time><div class="nm"><b style="font-weight:500">${esc(h.txt)}</b></div><span class="who-pill">${esc(h.who)}</span></div>`).join("") || `<div class="row"><span class="sub">Sin movimientos todavía.</span></div>`}</div>
     <p class="sub">Nada se borra: queda quién cambió qué y a qué hora.</p>`;
@@ -821,7 +878,7 @@ function calcular(){
 const pillEst = e => `<span class="pill ${({OK:"ok",Alerta:"low",Grave:"out",Falta:"out",Sobra:"low","Sin contar":"mute",Base:"mute","—":"mute","Sin barriles usados":"low",Revisar:"low"})[e]||"mute"}">${esc(e)}</span>`;
 
 function vControl(){
-  if(!CTRL || ctrlCargando){ app.innerHTML = `<div><h1>📋 Control semanal</h1><p class="sub">Cargando la semana…</p></div>`; if(!ctrlCargando && !CTRL) cargarControl(); return; }
+  if(!CTRL || ctrlCargando){ app.innerHTML = `<div><h1>Control semanal</h1><p class="sub">Cargando la semana…</p></div>`; if(!ctrlCargando && !CTRL) cargarControl(); return; }
   const C = CTRL, R = calcular(), cerrada = !!C.cerrada, base = !C.hayPrev && !Object.keys(C.inicio).length;
   const preps = [...new Set(C.recetas.filter(r=>r.origen==="prep").map(r=>r.p))];
   const cats = [...new Set(C.insumos.map(i=>i.cat))];
@@ -832,13 +889,13 @@ function vControl(){
   const peores = R.filas.filter(f=>f.dif!==null).sort((a,b)=>(a.difP??a.difMl/1000)-(b.difP??b.difMl/1000));
   const lista = verTodo ? peores : peores.filter(f=>f.est!=="OK").slice(0,15);
   app.innerHTML = `
-    <div><h1>📋 Control semanal</h1><p class="sub">De lunes a lunes: lo vendido según las recetas contra lo que hay en la barra.</p></div>
+    <div><h1>Control semanal</h1><p class="sub">De lunes a lunes: lo vendido según las recetas contra lo que hay en la barra.</p></div>
     <div class="weeknav"><button type="button" class="swap" data-sem="-7" aria-label="Semana anterior">◀</button>
       <div><b>Lun ${corta(C.semana)} → Dom ${corta(C.hasta)}</b><small>${cerrada ? `Cerrada por ${esc(C.cerrada.por)} · ${esc(C.cerrada.fecha)}` : base ? "Semana base: el primer conteo deja el inicio" : "Abierta"}</small></div>
       <button type="button" class="swap" data-sem="7" aria-label="Semana siguiente">▶</button></div>
     ${cerrada ? `<div class="note">Esta semana ya está cerrada y guardada en la hoja «Control semanal». Puedes mirarla, pero no cambiarla.</div>` : ""}
 
-    <p class="sec">🧾 1 · Ventas de Toteat</p>
+    <p class="sec">🧾 1. Ventas de Toteat</p>
     <div class="list">
       <div class="row"><div class="nm"><b>Bar</b><small>${R.ventasBar.length ? `${R.ventasBar.length} productos · ${fmt(R.ventasBar.reduce((a,x)=>a+x.v,0))}` : "Sin pegar todavía"}</small></div>${R.ventasBar.length?'<span class="pill ok">Listo</span>':""}<button type="button" class="newkeg" data-pegar="Bar" ${cerrada?"disabled":""}>${R.ventasBar.length?"Cambiar":"Pegar"}</button></div>
       <div class="row"><div class="nm"><b>Templo</b><small>${R.ventasTem.length ? `${R.ventasTem.length} productos · ${fmt(R.ventasTem.reduce((a,x)=>a+x.v,0))}` : "Opcional: solo si el Templo abrió"}</small></div>${R.ventasTem.length?'<span class="pill ok">Listo</span>':""}<button type="button" class="newkeg" data-pegar="Templo" ${cerrada?"disabled":""}>${R.ventasTem.length?"Cambiar":"Pegar"}</button></div>
@@ -850,12 +907,12 @@ function vControl(){
           <button type="button" class="open" data-ign="${esc(o.n)}">No es de barra</button></div>`).join("")}</div>
       <button type="button" class="swap" data-ignall="1" style="justify-self:start">Marcar los ${R.sinReceta.length} como «no es de barra»</button>` : ""}
 
-    <p class="sec">🍸 2 · Preparaciones de la semana (PREP)</p>
+    <p class="sec">🍸 2. Preparaciones</p>
     <div class="list">${preps.map(p=>{ const rs=C.recetas.filter(r=>r.origen==="prep"&&r.p===p), v=(C.conteo["prep:"+p]?.valor)||0;
       return `<div class="row"><div class="nm"><b>${esc(p)}</b><small>${rs.map(r=>`${esc((C.insumos.find(i=>i.id===r.ins)||{}).n||r.ins)} ${n1(r.ml,0)} ml`).join(" · ")}</small></div>
         <span class="stock"><button type="button" data-prep="${esc(p)}" data-d="-1" aria-label="Restar" ${cerrada?"disabled":""}>−</button><b class="num">${v}</b><button type="button" data-prep="${esc(p)}" data-d="1" aria-label="Sumar" ${cerrada?"disabled":""}>+</button></span></div>`; }).join("")}</div>
 
-    <p class="sec">⚖️ 3 · Conteo físico del lunes · ${R.contados} de ${R.filas.length}</p>
+    <p class="sec">⚖️ 3. Conteo del lunes: ${R.contados} de ${R.filas.length}</p>
     <p class="sub" style="margin:0">Cerradas con − / +. La abierta, escribe los ml que quedan (pésala). «Llegó» = botellas que llegaron en la semana.</p>
     ${(()=>{ const pend = cats.find(cat=>R.filas.some(f=>f.i.cat===cat && f.fis===null)); return cats.map(cat=>{ const fs=R.filas.filter(f=>f.i.cat===cat), hechos=fs.filter(f=>f.fis!==null).length;
       return `<details class="fac" data-cat="${esc(cat)}" ${(abiertas.has(cat) || (cat===pend && !abiertas.size)) && !cerrada ? "open":""}><summary><span class="fac-n"><b>${emo(cat)}${esc(cat)}</b></span><span class="sub" style="margin:0">${hechos}/${fs.length}</span></summary>
@@ -866,7 +923,7 @@ function vControl(){
           ${i.tipo==="ml"?`<label class="mini" for="ab-${esc(i.id)}">Abierta ml<input id="ab-${esc(i.id)}" class="mlin" data-ab="${esc(i.id)}" inputmode="numeric" value="${c.abierta??""}" placeholder="0" ${cerrada?"disabled":""}></label>`:""}
           </div>`; }).join("")}</details>`; }).join(""); })()}
 
-    <p class="sec">🧪 4 · Prebatch en la barra</p>
+    <p class="sec">🧪 4. Prebatch</p>
     <div class="list">${R.pbs.map(x=>`<div class="row"><div class="nm"><b>${esc(x.p.n)}</b><small>inicio ${x.ini??"—"} + preparadas ${x.prod} − vendidas ${x.vend} = esperado ${n1(x.esp,1)} porciones</small></div>
       <label class="mini" for="pb-${esc(x.p.n)}">Hay<input id="pb-${esc(x.p.n)}" class="mlin" data-pbc="${esc(x.p.n)}" inputmode="decimal" value="${x.enc??""}" placeholder="porc." ${cerrada?"disabled":""}></label></div>`).join("")}</div>
 
@@ -883,7 +940,7 @@ function vControl(){
         <div class="rr-n"><span class="${f.dif<0?"neg":""}">${f.difP===null?"":fmt(Math.round(f.difP))}</span><span>${n1(f.difMl,0)} ml</span><span>${f.pct===null?"":n1(f.pct)+"%"}</span></div>
         <small>vendido ${n1(f.cons,2)} · teórico ${n1(f.teor,2)} · físico ${n1(f.fis,2)} ${f.i.tipo==="ml"?"botellas":"unid."}</small></div>`).join("") || `<div class="row"><span class="sub">Todo cuadra dentro del margen.</span></div>`}</div>
     <button type="button" class="swap" data-vertodo="1" style="justify-self:start">${verTodo?"Ver solo lo que no cuadra":"Ver todos los insumos"}</button>`}
-    ${R.cerv.length ? `<p class="sec">🍺 Cerveza · vendido contra barriles usados («Usé 1» de Rosita)</p>
+    ${R.cerv.length ? `<p class="sec">🍺 Cerveza vendida y barriles usados</p>
     <div class="list">${R.cerv.map(x=>`<div class="rrow">
         <div class="rr-h"><b>${esc(x.b.nombre)}</b>${pillEst(x.est)}</div>
         <div class="rr-n"><span class="${x.dif>0?"neg":""}">${n1(-x.dif*C.cfg.mlBarril/1000,1)} L</span><span>${x.pct===null?"":n1(x.pct)+"%"}</span></div>
@@ -966,7 +1023,7 @@ document.addEventListener("change", async e=>{
 function vPrebatch(){
   const pb = (D.prebatch||[]);
   app.innerHTML = `
-    <div><h1>🧪 Prebatch</h1><p class="sub">Negroni, Clavo oxidado, Padrino, Trátame y Llueva café: se controlan por porciones, como en tu planilla.</p></div>
+    <div><h1>Prebatch</h1><p class="sub">Negroni, Clavo oxidado, Padrino, Trátame y Llueva café: se controlan por porciones, como en tu planilla.</p></div>
     <div class="note">Cuando prepares un lote, toca <b>Preparé</b> y anota las porciones. El lunes, en <b>Control</b>, cuentas las porciones que quedan y la app compara con lo vendido en Toteat.</div>
     ${pb.map(p=>`
       <div class="pb">
